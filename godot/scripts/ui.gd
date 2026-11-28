@@ -2,8 +2,16 @@ extends CanvasLayer
 ## Interface : menu de départ, HUD, anneau de capture, quiz, bandeaux.
 
 signal start_requested(player_name: String, gender: String)
+signal intro_done
 signal quiz_answered(ok: bool)
 signal quiz_closed
+signal pdf_requested
+signal replay_requested
+signal mute_toggled
+
+const Settings = preload("res://scripts/settings.gd")
+const Sfx = preload("res://scripts/sfx.gd")
+const Questions = preload("res://scripts/questions.gd")
 
 const ORANGE := Color(0.976, 0.62, 0.1)
 const NAVY := Color(0.08, 0.11, 0.17, 0.92)
@@ -21,8 +29,29 @@ var map_label: Label
 var fps_label: Label
 var ring: Ring
 var ring_letter: Label
+var intro: Control
+var end_panel: Control
+var fade: ColorRect
+var gender := "m"
+
+var _intro_title: Label
+var _intro_text: Label
+var _intro_mission: Label
+var _time_label: Label
+var _bonus_label: Label
+var _dash_bar: ProgressBar
+var _mute_btn: Button
+var _end_title: Label
+var _end_rank: Label
+var _end_text: Label
+var _end_stats: Label
+var _end_preview: TextureRect
+var _end_pdf: Button
+var _end_info: Label
 
 var _gender := ""
+var _bf: Button
+var _bm: Button
 var _name_edit: LineEdit
 var _play_btn: Button
 var _q_label: Label
@@ -48,7 +77,9 @@ func _ready() -> void:
 	font.font_names = PackedStringArray(["Bahnschrift", "Segoe UI", "Arial"])
 	_build_hud()
 	_build_menu()
+	_build_intro()
 	_build_quiz()
+	_build_end()
 	banner = _label("", 96, ORANGE)
 	banner.set_anchors_preset(Control.PRESET_FULL_RECT)
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -69,9 +100,16 @@ func _ready() -> void:
 	toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 	add_child(toast)
 	fps_label = _label("", 16, MUTED)
-	fps_label.position = Vector2(12, 860)
+	fps_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	fps_label.offset_top = -30
+	fps_label.offset_left = 12
 	fps_label.visible = false
 	add_child(fps_label)
+	fade = ColorRect.new()
+	fade.color = Color(1, 0.96, 0.98, 0)
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fade)
 
 
 func _process(_delta: float) -> void:
@@ -178,14 +216,27 @@ func _build_menu() -> void:
 	bm.pressed.connect(_set_gender.bind("m", bm, bf))
 	h.add_child(bf)
 	h.add_child(bm)
+	_bf = bf
+	_bm = bm
 	_play_btn = _button("JOUER")
 	_play_btn.disabled = true
-	_play_btn.pressed.connect(func(): start_requested.emit(_name_edit.text.strip_edges(), _gender))
+	_play_btn.pressed.connect(func():
+		Sfx.play("click")
+		start_requested.emit(_name_edit.text.strip_edges(), _gender))
 	v.add_child(_play_btn)
-	var help := _label("ZQSD / WASD : bouger · Espace : sauter · Shift : élan · Souris : caméra · Molette : zoom · Échap : libérer la souris · F2 : qualité", 15, MUTED)
+	var help := _label("ZQSD / WASD : bouger · Espace : sauter · Shift : dash · Souris : caméra · Molette : zoom · E : saluer · R : danser · M : son · Échap : libérer la souris · F2 : qualité", 15, MUTED)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(help)
 	v.add_child(_label("Fan game gratuit, sans but commercial. Overwatch, Kiriko et Juno appartiennent à Blizzard Entertainment.", 13, Color(0.5, 0.56, 0.64)))
+
+
+func prefill(p_name: String, p_gender: String) -> void:
+	_name_edit.text = p_name
+	if p_gender == "f":
+		_set_gender("f", _bf, _bm)
+	elif p_gender == "m":
+		_set_gender("m", _bm, _bf)
+	_check_menu()
 
 
 func _set_gender(g: String, on: Button, off: Button) -> void:
@@ -223,6 +274,44 @@ func _build_hud() -> void:
 	v.add_child(map_label)
 	objective = _label("Capture les points 0/4", 28, INK)
 	v.add_child(objective)
+	var right := PanelContainer.new()
+	var st2 := _panel_style()
+	st2.set_content_margin_all(14)
+	right.add_theme_stylebox_override("panel", st2)
+	right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	right.offset_left = -240
+	right.offset_right = -20
+	right.offset_top = 18
+	hud.add_child(right)
+	var rv := VBoxContainer.new()
+	right.add_child(rv)
+	_time_label = _label("TEMPS 0:00", 22, INK)
+	rv.add_child(_time_label)
+	_bonus_label = _label("OFUDA 0/8", 22, Color(1.0, 0.85, 0.6))
+	rv.add_child(_bonus_label)
+	rv.add_child(_label("DASH (SHIFT)", 14, MUTED))
+	_dash_bar = ProgressBar.new()
+	_dash_bar.show_percentage = false
+	_dash_bar.custom_minimum_size = Vector2(190, 8)
+	_dash_bar.max_value = 1.0
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(1, 1, 1, 0.12)
+	var fg := StyleBoxFlat.new()
+	fg.bg_color = ORANGE
+	_dash_bar.add_theme_stylebox_override("background", bg)
+	_dash_bar.add_theme_stylebox_override("fill", fg)
+	rv.add_child(_dash_bar)
+	_mute_btn = _button("", false)
+	_mute_btn.add_theme_font_size_override("font_size", 16)
+	_mute_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_mute_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_mute_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_mute_btn.offset_right = -20
+	_mute_btn.offset_bottom = -20
+	_mute_btn.pressed.connect(func(): mute_toggled.emit())
+	add_child(_mute_btn)
+	refresh_mute()
 	ring = Ring.new()
 	ring.custom_minimum_size = Vector2(100, 100)
 	ring.size = Vector2(100, 100)
@@ -238,6 +327,17 @@ func _build_hud() -> void:
 	ring_letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	ring_letter.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ring.add_child(ring_letter)
+
+
+func refresh_mute() -> void:
+	_mute_btn.text = "SON : COUPÉ (M)" if Settings.v["muted"] else "SON : ACTIVÉ (M)"
+
+
+func set_stats(time_s: float, bonus_name: String, bonus: int, bonus_n: int, dash: float) -> void:
+	var t := int(time_s)
+	_time_label.text = "TEMPS %d:%02d" % [t / 60, t % 60]
+	_bonus_label.text = "%s %d/%d" % [bonus_name, bonus, bonus_n]
+	_dash_bar.value = dash
 
 
 func show_capture(letter: String, p: float, col: Color) -> void:
@@ -259,6 +359,7 @@ func set_objective(text: String, map_name := "") -> void:
 
 
 func show_banner(text: String, col := ORANGE) -> void:
+	Sfx.play("banner", -6.0)
 	banner.text = text
 	banner.add_theme_color_override("font_color", col)
 	banner.scale = Vector2(1.4, 1.4)
@@ -270,9 +371,16 @@ func show_banner(text: String, col := ORANGE) -> void:
 	tw.tween_property(banner, "modulate:a", 0.0, 0.4)
 
 
-func show_toast(text: String) -> void:
+var _toast_tw: Tween
+
+
+func show_toast(text: String, col := INK) -> void:
 	toast.text = text
+	toast.add_theme_color_override("font_color", col)
+	if _toast_tw:
+		_toast_tw.kill()
 	var tw := create_tween()
+	_toast_tw = tw
 	tw.tween_property(toast, "modulate:a", 1.0, 0.2)
 	tw.tween_interval(2.2)
 	tw.tween_property(toast, "modulate:a", 0.0, 0.4)
@@ -316,12 +424,14 @@ func _build_quiz() -> void:
 
 
 func _close_quiz() -> void:
+	Sfx.play("click")
 	quiz.visible = false
 	quiz_closed.emit()
 
 
 func open_quiz(q: Dictionary, tag: String) -> void:
 	_q_tag.text = tag
+	_q_tag.add_theme_color_override("font_color", Questions.TAG_COLOR.get(q.get("tag", "ow"), ORANGE))
 	_q_label.text = q["q"]
 	var answers: Array = q["a"].duplicate()
 	var correct: String = answers[0]
@@ -347,8 +457,120 @@ func _answer(i: int) -> void:
 			_q_buttons[k].modulate = Color(0.55, 1.0, 0.75)
 		elif k == i:
 			_q_buttons[k].modulate = Color(1.0, 0.55, 0.55)
-	var title := "Bien joué ! " if ok else "Raté de peu… "
+	var yes := ["Point capturé ! ", "Bien joué ! ", "Exactement ! ", "Imparable ! ", "Comme une pro ! " if gender == "f" else "Comme un pro ! "]
+	var no := ["Raté de peu ! ", "Pas tout à fait… ", "Presque ! ", "Oups ! "]
+	var title: String = yes.pick_random() if ok else no.pick_random()
+	Sfx.play("right" if ok else "wrong")
 	_q_feedback.text = title + str(_q_feedback.get_meta("e"))
 	_q_feedback.add_theme_color_override("font_color", Color(0.55, 1.0, 0.75) if ok else Color(1.0, 0.6, 0.6))
 	_q_next.visible = true
 	quiz_answered.emit(ok)
+
+
+
+# ---------- briefing ----------
+func _build_intro() -> void:
+	var p := _centered_panel(720)
+	intro = p.get_parent()
+	intro.visible = false
+	add_child(intro)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	p.add_child(v)
+	v.add_child(_label("BRIEFING DE MISSION", 18, ORANGE))
+	_intro_title = _label("", 44, INK)
+	_intro_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_intro_title)
+	_intro_mission = _label("", 30, ORANGE)
+	_intro_mission.visible = false
+	v.add_child(_intro_mission)
+	_intro_text = _label("", 22, MUTED)
+	_intro_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_intro_text)
+	var tips := _label("Reste sur un point hexagonal pour le capturer. La flèche au-dessus de ta tête montre le prochain objectif. Bonus : ramasse les ofuda à Kanezaka et les éclats d'étoile sur Mars.", 18, MUTED)
+	tips.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(tips)
+	var go := _button("C'EST PARTI !")
+	go.size_flags_horizontal = Control.SIZE_SHRINK_END
+	go.pressed.connect(func():
+		Sfx.play("click")
+		intro.visible = false
+		intro_done.emit())
+	v.add_child(go)
+
+
+func show_intro(title: String, text: String, mission := "") -> void:
+	_intro_title.text = title
+	_intro_text.text = text
+	_intro_mission.text = mission
+	_intro_mission.visible = mission != ""
+	intro.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+# ---------- fin de mission ----------
+func _build_end() -> void:
+	var p := _centered_panel(1000)
+	end_panel = p.get_parent()
+	end_panel.visible = false
+	add_child(end_panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	v.add_child(_label("MISSION TERMINÉE", 18, ORANGE))
+	_end_title = _label("", 46, INK)
+	v.add_child(_end_title)
+	_end_rank = _label("", 30, ORANGE)
+	v.add_child(_end_rank)
+	_end_text = _label("", 19, MUTED)
+	_end_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_end_text)
+	_end_stats = _label("", 22, INK)
+	v.add_child(_end_stats)
+	_end_preview = TextureRect.new()
+	_end_preview.custom_minimum_size = Vector2(560, 396)
+	_end_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_end_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	v.add_child(_end_preview)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	h.alignment = BoxContainer.ALIGNMENT_END
+	v.add_child(h)
+	var replay := _button("REJOUER", false)
+	replay.pressed.connect(func(): replay_requested.emit())
+	h.add_child(replay)
+	_end_pdf = _button("ENREGISTRER LE DIPLÔME (PDF)")
+	_end_pdf.pressed.connect(func():
+		Sfx.play("click")
+		pdf_requested.emit())
+	h.add_child(_end_pdf)
+	_end_info = _label("", 16, MUTED)
+	_end_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_end_info)
+
+
+func show_end(title: String, rank: String, text: String, stats: String) -> void:
+	_end_title.text = title
+	_end_rank.text = rank
+	_end_text.text = text
+	_end_stats.text = stats
+	_end_info.text = "Ton diplôme se prépare…"
+	end_panel.visible = true
+	hud.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func set_diploma_preview(tex: Texture2D) -> void:
+	_end_preview.texture = tex
+	_end_info.text = ""
+
+
+func set_end_info(text: String) -> void:
+	_end_info.text = text
+
+
+# ---------- fondu ----------
+func fade_to(alpha: float, duration: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", alpha, duration)
+	await tw.finished

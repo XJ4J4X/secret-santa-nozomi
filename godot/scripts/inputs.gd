@@ -10,6 +10,12 @@ static func setup() -> void:
 	_add("jump", [KEY_SPACE])
 	_add("dash", [KEY_SHIFT])
 	_add("wave", [KEY_E])
+	_add("dance", [KEY_R])
+	_add("mute", [KEY_M])
+	# M est à une autre place sur un clavier AZERTY : on accepte aussi la lettre M.
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_M
+	InputMap.action_add_event("mute", ev)
 	_add("toggle_fps", [KEY_F1])
 	_add("toggle_quality", [KEY_F2])
 

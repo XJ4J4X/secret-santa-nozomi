@@ -57,3 +57,40 @@ static func set_quality(env: Environment, high: bool) -> void:
 	env.ssr_enabled = high
 	env.ssil_enabled = high
 	env.volumetric_fog_enabled = true
+
+
+## Change l'ambiance selon la carte : "k" (Kanezaka, après-midi) ou "m" (Mars).
+static func set_map(info: Dictionary, map: String) -> void:
+	var env: Environment = info["env"]
+	var sun: DirectionalLight3D = info["sun"]
+	if not info.has("sky_k"):
+		info["sky_k"] = env.sky
+	if map == "m":
+		if not info.has("sky_m"):
+			var sky := Sky.new()
+			var ps := ProceduralSkyMaterial.new()
+			ps.sky_top_color = Color(0.42, 0.3, 0.26)
+			ps.sky_horizon_color = Color(0.86, 0.6, 0.42)
+			ps.sky_curve = 0.12
+			ps.ground_bottom_color = Color(0.25, 0.13, 0.08)
+			ps.ground_horizon_color = Color(0.8, 0.52, 0.36)
+			ps.sun_angle_max = 8.0
+			ps.sun_curve = 0.08
+			ps.sky_energy_multiplier = 1.1
+			sky.sky_material = ps
+			info["sky_m"] = sky
+		env.sky = info["sky_m"]
+		env.volumetric_fog_density = 0.012
+		env.volumetric_fog_albedo = Color(1.0, 0.72, 0.52)
+		env.adjustment_saturation = 1.05
+		sun.rotation_degrees = Vector3(-34, 120, 0)
+		sun.light_color = Color(1.0, 0.88, 0.74)
+		sun.light_energy = 1.5
+	else:
+		env.sky = info["sky_k"]
+		env.volumetric_fog_density = 0.006
+		env.volumetric_fog_albedo = Color(0.92, 0.94, 1.0)
+		env.adjustment_saturation = 1.08
+		sun.rotation_degrees = Vector3(-40, -140, 0)
+		sun.light_color = Color(1.0, 0.95, 0.86)
+		sun.light_energy = 1.4

@@ -3,12 +3,45 @@ extends Node3D
 ## avec des matériaux réalistes procéduraux (aucun fichier à télécharger).
 
 const Mats = preload("res://scripts/mats.gd")
+const LaunchPad = preload("res://scripts/launch_pad.gd")
 
 const POINTS := [Vector3(-10, 0, 6), Vector3(10, 0, 4), Vector3(-9, 0, -8), Vector3(10, 0, -9)]
 const SPAWN := Vector3(0, 0.2, 20)
 const BOUND := 37.0
+const PAD_POS := Vector3(0, 0, -6.5)
+## Ofuda à ramasser (certains en hauteur : il faut sauter).
+const OFUDA := [
+	Vector3(-16, 1.2, 14), Vector3(16, 1.2, 12), Vector3(-4, 2.2, -15), Vector3(-21.8, 2.2, -20),
+	Vector3(20, 1.2, -20), Vector3(-20, 1.2, 2), Vector3(0, 3.0, 6.5), Vector3(8, 1.2, 22),
+]
 
 var M := {}
+var pad: LaunchPad
+
+
+# ---------- interface utilisée par main.gd ----------
+func get_points() -> Array:
+	return POINTS
+
+
+func get_spawn() -> Vector3:
+	return SPAWN
+
+
+func get_bound() -> float:
+	return BOUND
+
+
+func get_pickups() -> Array:
+	return OFUDA
+
+
+func get_rings() -> Array:
+	return []
+
+
+func get_pad():
+	return pad
 
 
 func build() -> void:
@@ -28,6 +61,10 @@ func build() -> void:
 	_bamboo()
 	_mountains()
 	_petals()
+	pad = LaunchPad.new()
+	add_child(pad)
+	pad.position = PAD_POS
+	pad.build()
 
 
 func _materials() -> void:

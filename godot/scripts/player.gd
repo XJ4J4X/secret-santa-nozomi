@@ -5,21 +5,19 @@ extends CharacterBody3D
 ## et animé ; sinon un petit robot est construit par code.
 
 const Mats = preload("res://scripts/mats.gd")
+const Settings = preload("res://scripts/settings.gd")
+const Sfx = preload("res://scripts/sfx.gd")
 
-@export var speed := 7.5
-@export var sprint_speed := 10.5
-@export var jump_velocity := 8.5
-@export var gravity := 24.0
-@export var dash_power := 22.0
-@export var dash_cooldown := 2.0
-@export var mouse_sens := 0.0025
-@export var cam_distance := 5.5
-@export var cam_smooth := 10.0
+## Saut et gravité changent selon la carte (main.gd les règle).
+var jump_velocity := 9.0
+var gravity := 24.0
+var cam_distance := 6.0
 
 var frozen := false
 var bound_radius := 37.0
 var dash_left := 0.0
 var dash_time := 0.0
+var boost_t := 0.0
 
 var yaw := 0.0
 var pitch := 0.3
@@ -64,7 +62,8 @@ func _ready() -> void:
 	arm.add_excluded_object(get_rid())
 	pitch_node.add_child(arm)
 	cam = Camera3D.new()
-	cam.fov = 65.0
+	cam.fov = float(Settings.v["cam_fov"])
+	cam_distance = float(Settings.v["cam_dist"])
 	cam.current = true
 	arm.add_child(cam)
 	rig.global_position = global_position + Vector3(0, 1.6, 0)
@@ -162,8 +161,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= event.relative.x * mouse_sens
-		pitch = clamp(pitch + event.relative.y * mouse_sens, -0.35, 1.2)
+		var sens: float = 0.0025 * float(Settings.v["cam_sens"])
+		yaw -= event.relative.x * sens
+		pitch = clamp(pitch + event.relative.y * sens, -0.35, 1.2)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			cam_distance = max(2.5, cam_distance - 0.5)
@@ -174,6 +174,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	dash_left = max(0.0, dash_left - delta)
 	dash_time = max(0.0, dash_time - delta)
+	boost_t = max(0.0, boost_t - delta)
 	_one_shot = max(0.0, _one_shot - delta)
 
 	var input := Vector2.ZERO
@@ -191,12 +192,16 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 	if not frozen and Input.is_action_just_pressed("dash") and dash_left <= 0.0:
 		var ddir := dir if dir.length() > 0.1 else Vector3(sin(model.rotation.y), 0, cos(model.rotation.y))
-		velocity.x = ddir.normalized().x * dash_power
-		velocity.z = ddir.normalized().z * dash_power
+		var power: float = Settings.v["dash_power"]
+		velocity.x = ddir.normalized().x * power
+		velocity.z = ddir.normalized().z * power
 		dash_time = 0.18
-		dash_left = dash_cooldown
+		dash_left = float(Settings.v["dash_cd"])
+		Sfx.play("dash", -4.0)
 
-	var target_speed := sprint_speed if input.length() > 0.9 else speed
+	var target_speed: float = Settings.v["sprint"] if input.length() > 0.9 else Settings.v["speed"]
+	if boost_t > 0.0:
+		target_speed *= float(Settings.v["boost_mul"])
 	if dash_time <= 0.0:
 		var accel := 12.0 if is_on_floor() else 4.0
 		velocity.x = lerp(velocity.x, dir.x * target_speed, clamp(accel * delta, 0.0, 1.0))
@@ -227,11 +232,12 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var target := global_position + Vector3(0, 1.6, 0)
-	rig.global_position = rig.global_position.lerp(target, clamp(delta * cam_smooth, 0.0, 1.0))
+	var smooth: float = Settings.v["cam_smooth"]
+	rig.global_position = rig.global_position.lerp(target, clamp(delta * smooth, 0.0, 1.0))
 	rig.rotation.y = yaw
 	pitch_node.rotation.x = -pitch
 	arm.spring_length = lerp(arm.spring_length, cam_distance, clamp(delta * 6.0, 0.0, 1.0))
-	var fov_target := 65.0 + (10.0 if dash_time > 0.0 else 0.0)
+	var fov_target: float = float(Settings.v["cam_fov"]) + (10.0 if dash_time > 0.0 else 0.0) + (8.0 if boost_t > 0.0 else 0.0)
 	cam.fov = lerp(cam.fov, fov_target, clamp(delta * 8.0, 0.0, 1.0))
 
 
@@ -240,3 +246,15 @@ func teleport(pos: Vector3, face_yaw := 0.0) -> void:
 	velocity = Vector3.ZERO
 	yaw = face_yaw
 	rig.global_position = pos + Vector3(0, 1.6, 0)
+
+
+## Propulsion vers le haut (plateforme de lancement).
+func launch(power: float) -> void:
+	velocity = Vector3(0, power, 0)
+	frozen = true
+
+
+## Fraction de recharge du dash (1 = prêt), pour l'interface.
+func dash_ready() -> float:
+	var cd: float = Settings.v["dash_cd"]
+	return 1.0 - clamp(dash_left / max(cd, 0.01), 0.0, 1.0)
