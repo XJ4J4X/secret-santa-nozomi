@@ -62,8 +62,8 @@ func _skew_rect(x: float, y: float, w: float, h: float, col: Color) -> void:
 func _gradient_band(x: float, y: float, w: float, h: float, cols: Array) -> void:
 	var n := cols.size() - 1
 	for i in range(n):
-		var x0 := x + w * i / n
-		var x1 := x + w * (i + 1) / n
+		var x0 := x + w * float(i) / n
+		var x1 := x + w * float(i + 1) / n
 		draw_polygon(PackedVector2Array([Vector2(x0, y), Vector2(x1, y), Vector2(x1, y + h), Vector2(x0, y + h)]),
 			PackedColorArray([cols[i], cols[i + 1], cols[i + 1], cols[i]]))
 
@@ -212,4 +212,4 @@ func _draw() -> void:
 
 static func _fmt_time(t: float) -> String:
 	var s := int(t)
-	return "%d:%02d" % [s / 60, s % 60]
+	return "%d:%02d" % [int(s / 60.0), s % 60]

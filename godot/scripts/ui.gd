@@ -335,7 +335,7 @@ func refresh_mute() -> void:
 
 func set_stats(time_s: float, bonus_name: String, bonus: int, bonus_n: int, dash: float) -> void:
 	var t := int(time_s)
-	_time_label.text = "TEMPS %d:%02d" % [t / 60, t % 60]
+	_time_label.text = "TEMPS %d:%02d" % [int(t / 60.0), t % 60]
 	_bonus_label.text = "%s %d/%d" % [bonus_name, bonus, bonus_n]
 	_dash_bar.value = dash
 

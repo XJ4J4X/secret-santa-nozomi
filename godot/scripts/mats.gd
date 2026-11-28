@@ -4,10 +4,10 @@ extends RefCounted
 
 
 ## Texture de bruit : couleur (dégradé) ou carte de relief (normal map).
-static func noise_tex(seed: int, freq: float, cellular: bool, as_normal: bool,
+static func noise_tex(noise_seed: int, freq: float, cellular: bool, as_normal: bool,
 		c1 := Color.BLACK, c2 := Color.WHITE, bump := 6.0) -> NoiseTexture2D:
 	var n := FastNoiseLite.new()
-	n.seed = seed
+	n.seed = noise_seed
 	n.frequency = freq
 	n.fractal_octaves = 4
 	if cellular:
@@ -34,20 +34,20 @@ static func noise_tex(seed: int, freq: float, cellular: bool, as_normal: bool,
 ## Matériau réaliste : couleur avec variations, rugosité, métal, relief.
 ## Projection « triplanaire » en coordonnées monde : pas besoin d'UV.
 static func pbr(col: Color, rough := 0.8, metal := 0.0, variation := 0.12,
-		relief := 0.0, scale := 0.5, cellular := false, seed := 1) -> StandardMaterial3D:
+		relief := 0.0, scale := 0.5, cellular := false, mat_seed := 1) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.roughness = rough
 	m.metallic = metal
 	if variation > 0.0:
 		m.albedo_color = Color.WHITE
 		var f := 0.03 if cellular else 0.02
-		m.albedo_texture = noise_tex(seed, f, cellular, false,
+		m.albedo_texture = noise_tex(mat_seed, f, cellular, false,
 			col.darkened(variation), col.lightened(variation * 0.6))
 	else:
 		m.albedo_color = col
 	if relief > 0.0:
 		m.normal_enabled = true
-		m.normal_texture = noise_tex(seed + 7, 0.035, cellular, true)
+		m.normal_texture = noise_tex(mat_seed + 7, 0.035, cellular, true)
 		m.normal_scale = relief
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = true
@@ -114,7 +114,7 @@ static func sphere(parent: Node3D, r: float, mat: Material, pos: Vector3,
 	sm.radius = r
 	sm.height = r * 2.0
 	sm.radial_segments = seg
-	sm.rings = seg / 2
+	sm.rings = int(seg / 2.0)
 	return mesh(parent, sm, mat, pos)
 
 

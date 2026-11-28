@@ -103,7 +103,10 @@ func _load_map(m: String) -> void:
 	rings.clear()
 	current_point = null
 	cap_t = 0.0
-	world = Kanezaka.new() if m == "k" else Mars.new()
+	if m == "k":
+		world = Kanezaka.new()
+	else:
+		world = Mars.new()
 	add_child(world)
 	world.build()
 	EnvBuilder.set_map(env_info, m)
@@ -422,7 +425,7 @@ func _end_mission() -> void:
 		"MAIN KIRIKO & JUNO · CERTIFIÉE LÉGENDAIRE" if is_special else String(d["rank"]).to_upper(),
 		d["rank_text"],
 		"Score %d/%d   ·   Kiriko %d/%d   ·   Juno %d/%d   ·   Temps %d:%02d   ·   Bonus %d/%d" % [
-			d["score"], d["total"], d["k_ok"], d["k_n"], d["j_ok"], d["j_n"], t / 60, t % 60, d["bonus"], d["bonus_n"]])
+			d["score"], d["total"], d["k_ok"], d["k_n"], d["j_ok"], d["j_n"], int(t / 60.0), t % 60, d["bonus"], d["bonus_n"]])
 	diploma_image = await _render_diploma(d)
 	if diploma_image:
 		ui.set_diploma_preview(ImageTexture.create_from_image(diploma_image))
