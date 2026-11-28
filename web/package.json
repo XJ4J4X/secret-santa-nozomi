@@ -1,0 +1,22 @@
+{
+  "name": "kanezaka-mars-web",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/great-vibes": "^5.3.0",
+    "@fontsource/rajdhani": "^5.3.0",
+    "@fontsource/teko": "^5.3.0",
+    "n8ao": "^2.1.0",
+    "postprocessing": "^6.39.6",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}

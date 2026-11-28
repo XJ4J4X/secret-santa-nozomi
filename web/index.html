@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>De Kanezaka jusqu'à Mars</title>
+  <meta name="description" content="Secret Santa 3D : capture les points de Kanezaka puis de Mars et réponds au quiz Kiriko et Juno." />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="loading" class="overlay">
+    <div class="load-box">
+      <div class="kicker">SECRET SANTA 2026</div>
+      <div class="big">DE KANEZAKA <span class="or">JUSQU'À MARS</span></div>
+      <div class="bar"><i id="loadBar"></i></div>
+      <div id="loadText" class="muted">Préparation du sanctuaire…</div>
+    </div>
+  </div>
+
+  <div id="menu" class="overlay hidden">
+    <div class="panel">
+      <div class="kicker">SECRET SANTA 2026 · ÉDITION RÉALISTE</div>
+      <h1>DE KANEZAKA<br /><span class="or">JUSQU'À MARS</span></h1>
+      <p class="lead">Capture les points du sanctuaire. Chaque point cache une question sur Kiriko, Juno et Overwatch.</p>
+      <label class="lbl" for="nameIn">TON PSEUDO</label>
+      <input id="nameIn" maxlength="22" placeholder="Entre ton nom…" autocomplete="off" />
+      <div class="lbl">TU PRÉFÈRES QU'ON TE GENRE…</div>
+      <div class="row">
+        <button class="btn ghost" data-g="f">Au féminin</button>
+        <button class="btn ghost" data-g="m">Au masculin</button>
+      </div>
+      <div class="row between">
+        <label class="lbl inline">QUALITÉ
+          <select id="quality">
+            <option value="ultra">Ultra (Mac récent)</option>
+            <option value="haute">Haute</option>
+            <option value="normale">Normale (plus fluide)</option>
+          </select>
+        </label>
+        <button id="playBtn" class="btn" disabled>JOUER</button>
+      </div>
+      <p class="help">ZQSD / WASD : bouger · Espace : sauter · Shift : dash · Souris : caméra (clic pour la capturer) · Molette : zoom · E : saluer · R : danser · M : son · Échap : libérer la souris</p>
+      <p class="credits">Fan game gratuit, sans but commercial. Overwatch, Kiriko et Juno appartiennent à Blizzard Entertainment.</p>
+    </div>
+  </div>
+
+  <div id="intro" class="overlay hidden">
+    <div class="panel">
+      <div class="kicker">BRIEFING DE MISSION</div>
+      <h2 id="introTitle"></h2>
+      <div id="introMission" class="mission hidden"></div>
+      <p id="introText" class="lead"></p>
+      <p class="help">Reste sur un point hexagonal pour le capturer. La flèche au-dessus de ta tête montre le prochain objectif. Bonus : ramasse les ofuda (talismans) cachés dans le sanctuaire.</p>
+      <div class="row end"><button id="goBtn" class="btn">C'EST PARTI !</button></div>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="box tl">
+      <div id="mapName" class="kicker">CARTE 1 · KANEZAKA</div>
+      <div id="objective" class="obj">Capture les points 0/4</div>
+    </div>
+    <div class="box tr">
+      <div id="timeLbl">TEMPS 0:00</div>
+      <div id="bonusLbl" class="bonus">OFUDA 0/8</div>
+      <div class="kicker small">DASH (SHIFT)</div>
+      <div class="dash"><i id="dashBar"></i></div>
+    </div>
+    <div id="capRing" class="cap hidden">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle id="capArc" cx="50" cy="50" r="40" class="arc"/></svg>
+      <div id="capLetter">A</div>
+    </div>
+    <div id="lockHint" class="hint hidden">Clique dans le jeu pour contrôler la caméra</div>
+  </div>
+  <button id="muteBtn" class="btn ghost small mute">SON : ACTIVÉ (M)</button>
+
+  <div id="quiz" class="overlay hidden">
+    <div class="panel wide">
+      <div id="qTag" class="kicker">KIRIKO · POINT A</div>
+      <h2 id="qText"></h2>
+      <div id="qAnswers" class="answers"></div>
+      <p id="qFeedback" class="feedback"></p>
+      <div class="row end"><button id="qNext" class="btn hidden">CONTINUER</button></div>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="toast"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

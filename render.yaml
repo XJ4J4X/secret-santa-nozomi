@@ -17,3 +17,15 @@ services:
     buildCommand: "echo pas de build"
     startCommand: node server.js
     healthCheckPath: /health
+
+  # Nouvelle version 3D réaliste (dossier web/, construite avec Vite)
+  - type: web
+    name: secret-santa-nozomi-3d
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
