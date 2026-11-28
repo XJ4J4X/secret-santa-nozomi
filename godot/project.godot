@@ -1,0 +1,33 @@
+; Fichier de configuration Godot 4 (ne pas modifier à la main sauf besoin)
+config_version=5
+
+[application]
+
+config/name="De Kanezaka jusqu'a Mars"
+config/description="Secret Santa 3D pour Nozomi"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=1
+
+[physics]
+
+common/physics_ticks_per_second=60
+common/physics_interpolation=true
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=8192
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+environment/defaults/default_clear_color=Color(0.55, 0.72, 0.92, 1)
+global_illumination/sdfgi/probe_ray_count=2
+environment/volumetric_fog/volume_size=96
