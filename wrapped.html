@@ -3,268 +3,207 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nozomi · Wrapped 2026</title>
+<title>Pour Nozomi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#0b0710;color:#fff;font-family:'Inter',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-  #story{position:relative;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));max-height:100vh;overflow:hidden;border-radius:0;background:#000}
-  @media (min-width:700px){#story{border-radius:22px;height:min(92vh,calc(100vw*16/9));width:min(100vw,calc(92vh*9/16));box-shadow:0 30px 80px rgba(0,0,0,.6)}}
+  html,body{height:100%;background:#070914;color:#f6efe6;overflow:hidden;font-family:'Inter',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  #sky{position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 110%,#3a1630 0%,#1a1236 38%,#0a0d22 70%,#060814 100%)}
+  #fx{position:fixed;inset:0;width:100%;height:100%}
+  .glow{position:fixed;border-radius:50%;pointer-events:none;filter:blur(60px);opacity:.55;animation:breathe 7s ease-in-out infinite alternate}
+  @keyframes breathe{from{opacity:.35;transform:scale(.95)}to{opacity:.6;transform:scale(1.05)}}
 
-  /* barres de progression */
-  #bars{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:4px;z-index:20}
-  #bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}
-  #bars i b{position:absolute;inset:0;width:0;background:#fff;border-radius:3px}
-  #brand{position:absolute;left:16px;top:calc(26px + env(safe-area-inset-top));z-index:20;font-weight:900;font-size:13px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;opacity:.95}
-  #brand span{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#ff4d6d,#ffb347);display:grid;place-items:center;font-size:14px}
-  #mute{position:absolute;right:14px;top:calc(24px + env(safe-area-inset-top));z-index:20;font-size:12px;opacity:.75}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:28px}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 30px 90px;opacity:0;pointer-events:none;transition:opacity 1.1s ease}
+  .scene.on{opacity:1;pointer-events:auto}
+  .l{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(28px,7.2vw,46px);line-height:1.22;max-width:640px;text-wrap:balance}
+  .l em{font-style:italic;color:#ffd59a}
+  .sm{font-size:clamp(14px,3.8vw,17px);letter-spacing:.22em;text-transform:uppercase;color:#d9b98f;margin-bottom:22px;font-weight:600}
+  .soft{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(20px,5vw,28px);color:#e8d9c8;opacity:.9;margin-top:22px;max-width:560px;line-height:1.35}
+  .ln{opacity:0;transform:translateY(14px);transition:opacity 1.2s ease,transform 1.4s ease}
+  .scene.on .ln{opacity:1;transform:none}
+  .scene.on .w1{transition-delay:.3s}.scene.on .w2{transition-delay:1.6s}.scene.on .w3{transition-delay:3.0s}.scene.on .w4{transition-delay:4.4s}
 
-  .slide{position:absolute;inset:0;padding:96px 28px 70px;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
-  .slide.on{opacity:1}
-  .bg{position:absolute;inset:-20%;z-index:-1;animation:drift 14s ease-in-out infinite alternate}
-  @keyframes drift{from{transform:rotate(0) scale(1)}to{transform:rotate(8deg) scale(1.08)}}
-  .blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.85;animation:float 9s ease-in-out infinite alternate}
-  @keyframes float{from{transform:translate(0,0)}to{transform:translate(30px,-40px)}}
+  /* ofuda */
+  .ofuda{display:flex;gap:18px;margin-bottom:34px}
+  .ofuda i{width:34px;height:96px;background:#fbf3e2;border-radius:2px;position:relative;box-shadow:0 0 24px rgba(255,210,150,.25);animation:sway 4s ease-in-out infinite alternate}
+  .ofuda i:before,.ofuda i:after{content:"";position:absolute;left:0;right:0;height:8px;background:#c8323f}
+  .ofuda i:before{top:0}.ofuda i:after{bottom:0}
+  .ofuda i b{position:absolute;left:50%;top:22px;width:14px;height:14px;margin-left:-7px;border:2px solid #c8323f;border-radius:50%}
+  .ofuda i:nth-child(2){animation-delay:-1.3s;transform:translateY(-10px)}.ofuda i:nth-child(3){animation-delay:-2.6s}
+  @keyframes sway{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-12px)}}
 
-  .k{font-size:13px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
-  h1,.big{font-family:'Archivo Black',sans-serif;line-height:.95;letter-spacing:-.02em}
-  h1{font-size:clamp(38px,11vw,62px)}
-  .big{font-size:clamp(54px,17vw,104px)}
-  .num{font-family:'Archivo Black',sans-serif;font-size:clamp(50px,16vw,96px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-  p.s{font-size:clamp(17px,4.6vw,22px);font-weight:700;line-height:1.3;margin-top:18px}
-  p.t{font-size:clamp(14px,3.8vw,17px);font-weight:500;line-height:1.4;margin-top:12px;opacity:.85}
-  .pill{display:inline-block;background:#fff;color:#111;font-weight:900;border-radius:99px;padding:8px 16px;font-size:14px;margin-top:22px}
+  /* clochette */
+  #bell{width:130px;height:130px;margin:10px auto 26px;cursor:pointer;position:relative;filter:drop-shadow(0 0 30px rgba(255,200,110,.45))}
+  #bell svg{width:100%;height:100%;transform-origin:50% 10%}
+  #bell.ring svg{animation:ring 1.4s ease}
+  @keyframes ring{10%{transform:rotate(16deg)}25%{transform:rotate(-13deg)}40%{transform:rotate(9deg)}55%{transform:rotate(-6deg)}70%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+  .wave{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid rgba(255,214,150,.8);pointer-events:none;animation:wave 2.2s ease-out forwards}
+  @keyframes wave{from{transform:scale(.6);opacity:1}to{transform:scale(6);opacity:0}}
 
-  /* révélations */
-  .rv{opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.25,1.2)}
-  .slide.on .rv{opacity:1;transform:none}
-  .slide.on .d1{transition-delay:.15s}.slide.on .d2{transition-delay:.9s}.slide.on .d3{transition-delay:1.8s}.slide.on .d4{transition-delay:2.6s}.slide.on .d5{transition-delay:3.4s}
+  /* lanterne */
+  #lantern{width:92px;height:120px;margin:8px auto 26px;cursor:pointer;position:relative;transition:transform 6s cubic-bezier(.4,.1,.3,1),opacity 6s}
+  #lantern .body{position:absolute;inset:0 6px 12px;border-radius:44% 44% 30% 30%/50% 50% 22% 22%;background:radial-gradient(60% 55% at 50% 60%,#fff2c6,#ffb54d 55%,#e2603a);box-shadow:0 0 50px 18px rgba(255,170,80,.45),0 0 120px 40px rgba(255,140,60,.18)}
+  #lantern .base{position:absolute;left:30%;right:30%;bottom:4px;height:10px;border-radius:2px;background:#5a2a1a}
+  #lantern.fly{transform:translateY(-120vh) translateX(40px) scale(.5);opacity:.0}
+  .mini{position:fixed;width:16px;height:22px;border-radius:44% 44% 30% 30%/50% 50% 22% 22%;background:radial-gradient(#fff0c0,#ffa94a 60%,#d9572f);box-shadow:0 0 22px 8px rgba(255,160,70,.4);pointer-events:none;animation:rise linear forwards}
+  @keyframes rise{to{transform:translateY(-115vh) translateX(var(--dx));opacity:0}}
 
-  /* top 5 */
-  .top{list-style:none;margin-top:18px;display:grid;gap:10px}
-  .top li{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.22);border-radius:14px;padding:12px 14px;font-weight:700;font-size:clamp(15px,4vw,19px)}
-  .top li b{font-family:'Archivo Black';font-size:26px;width:28px;text-align:center}
+  .btn{margin-top:30px;background:none;border:1px solid rgba(255,214,160,.55);color:#ffe3bd;font:600 14px 'Inter';letter-spacing:.18em;text-transform:uppercase;padding:13px 24px;border-radius:99px;cursor:pointer;opacity:0;transition:opacity 1s, background .3s}
+  .btn.show{opacity:1}
+  .btn:hover{background:rgba(255,214,160,.12)}
 
-  /* trophée */
-  .trophy{font-size:clamp(90px,30vw,150px);line-height:1;filter:drop-shadow(0 10px 30px rgba(0,0,0,.35));animation:bob 2.4s ease-in-out infinite}
-  @keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+  .letter{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,5.6vw,32px);line-height:1.45;max-width:600px;text-align:left;font-weight:500}
+  .sign{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(22px,5vw,28px);color:#ffd59a;margin-top:22px;align-self:flex-end;max-width:600px;width:100%;text-align:right}
 
-  /* carte finale */
-  .card{background:linear-gradient(160deg,#1a1022,#2a0f1d);border-radius:22px;padding:22px;border:2px solid rgba(255,255,255,.12)}
-  .card .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1);font-size:clamp(13px,3.6vw,16px)}
-  .card .row:first-of-type{border-top:0}
-  .card .row b{font-weight:900;text-align:right}
-
-  .letter{font-size:clamp(20px,5.6vw,28px);font-weight:700;line-height:1.35;margin-top:10px}
-  .hint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;opacity:.6;z-index:20;pointer-events:none}
-  .tap{position:absolute;top:0;bottom:0;z-index:10}
-  #tapL{left:0;width:30%}#tapR{right:0;width:70%}
-  canvas#confetti{position:absolute;inset:0;z-index:15;pointer-events:none}
-  .again{pointer-events:auto;position:relative;z-index:30;cursor:pointer;border:0}
+  #dots{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:5}
+  #dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,230,200,.25);transition:all .5s}
+  #dots i.on{background:#ffd59a;width:20px;border-radius:4px}
+  #next{position:fixed;bottom:calc(52px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,230,200,.55);z-index:5;transition:opacity .8s;animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  #tap{position:fixed;inset:0;z-index:2}
+  .scene.inter{z-index:3}
 </style>
 </head>
 <body>
-<div id="stage"><div id="story">
-  <div id="bars"></div>
-  <div id="brand"><span>🎁</span>Wrapped 2026 · Secret Santa</div>
-  <canvas id="confetti"></canvas>
+<div id="sky"></div>
+<div class="glow" style="width:420px;height:420px;left:-120px;bottom:-140px;background:#ff8a4c"></div>
+<div class="glow" style="width:360px;height:360px;right:-120px;bottom:-60px;background:#ff5e8a;animation-delay:-3s"></div>
+<canvas id="fx"></canvas>
+<div id="tap"></div>
 
-  <!-- 0 -->
-  <section class="slide" data-bg="#ff4d6d,#ffb347,#7b2ff7" data-dur="5200">
-    <div class="k rv d1">Nozomi</div>
-    <h1 class="rv d1">Ton année 2026 est arrivée.</h1>
-    <p class="s rv d2">On a analysé chaque partie, chaque heal, chaque soupir sur Discord.</p>
-    <span class="pill rv d3">Touche pour commencer →</span>
+<div id="stage">
+  <section class="scene">
+    <div class="sm ln w1">Pour Nozomi</div>
+    <div class="l ln w2">Ce soir, ce n'est pas toi<br>qui soignes les autres.</div>
+    <div class="soft ln w3">C'est ton tour.</div>
   </section>
 
-  <!-- 1 -->
-  <section class="slide" data-bg="#1d1d3f,#3b2a6b,#ff4d6d" data-dur="6500">
-    <div class="k rv d1">Avant de commencer</div>
-    <h1 class="rv d1">Petit problème.</h1>
-    <p class="s rv d2">Ton Secret Santa ne sait presque rien de ta vie.</p>
-    <p class="s rv d3">Il sait que tu joues Kiriko. C'est tout.</p>
-    <p class="t rv d4">Toutes les stats qui suivent sont donc 100 % inventées.<br>Mais 100 % sincères.</p>
+  <section class="scene">
+    <div class="l ln w1">Le hasard du Secret Santa<br>m'a donné ton nom.</div>
+    <div class="soft ln w2">On ne se connaît pas encore très bien.<br>Je sais surtout que tu joues Kiriko.</div>
+    <div class="soft ln w3">Alors je me suis demandé ce que ça disait de toi.</div>
   </section>
 
-  <!-- 2 -->
-  <section class="slide" data-bg="#c1121f,#ff4d6d,#ffd166" data-dur="5500">
-    <div class="k rv d1">Ton héroïne n°1 de l'année</div>
-    <div class="big rv d2">KIRIKO</div>
-    <p class="s rv d3">Personne n'est surpris.</p>
-    <p class="t rv d4">Pas même le renard.</p>
+  <section class="scene">
+    <div class="ofuda ln w1"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div class="l ln w1">Une support passe ses parties<br>à surveiller la vie <em>des autres</em>.</div>
+    <div class="soft ln w2">Avant la sienne.</div>
   </section>
 
-  <!-- 3 -->
-  <section class="slide" data-bg="#7a0d1b,#d62839,#ff9f1c" data-dur="6000">
-    <div class="k rv d1">Ofuda lancés cette année</div>
-    <div class="num rv d1" data-count="1284903">0</div>
-    <p class="s rv d3">Dont 12 sur un allié qui était déjà full vie.</p>
-    <p class="t rv d4">Il a apprécié l'attention.</p>
+  <section class="scene">
+    <div class="l ln w1">Elle arrive quand ça va mal.</div>
+    <div class="l ln w2" style="margin-top:10px">Elle protège au bon moment.</div>
+    <div class="soft ln w3">Et elle n'attend jamais de merci.</div>
   </section>
 
-  <!-- 4 -->
-  <section class="slide" data-bg="#ffbe0b,#fb5607,#ff006e" data-dur="6500">
-    <div class="k rv d1">Suzu lancés au millième de seconde près</div>
-    <div class="num rv d1" data-count="4812">0</div>
-    <div class="k rv d3" style="margin-top:26px">Suzu lancés une seconde trop tard</div>
-    <div class="num rv d3" data-count="3" data-delay="1800">0</div>
-    <p class="t rv d4">On n'en parlera plus jamais.</p>
+  <section class="scene">
+    <div class="l ln w1">Sur Discord comme en partie,<br>il y a des gens comme ça.</div>
+    <div class="soft ln w2">Ceux qui rendent tout un peu plus doux,<br>sans faire de bruit.</div>
+    <div class="l ln w3" style="margin-top:20px">Je crois que tu en fais partie.</div>
   </section>
 
-  <!-- 5 -->
-  <section class="slide" data-bg="#3a0ca3,#7209b7,#f72585" data-dur="6000">
-    <div class="k rv d1">Ruées du kitsune lancées</div>
-    <div class="num rv d1" data-count="742">0</div>
-    <p class="s rv d3">Dont 31 où l'équipe est partie dans l'autre sens.</p>
-    <p class="t rv d4">Le renard, lui, était motivé.</p>
-  </section>
-
-  <!-- 6 -->
-  <section class="slide" data-bg="#ff70a6,#9b5de5,#2b2d42" data-dur="5500">
-    <div class="k rv d1">Ta deuxième héroïne</div>
-    <div class="big rv d2">JUNO</div>
-    <p class="s rv d3">Parce que de temps en temps, il faut prendre de la hauteur.</p>
-    <p class="t rv d4">Genre, l'orbite.</p>
-  </section>
-
-  <!-- 7 -->
-  <section class="slide" data-bg="#4361ee,#b5179e,#ff70a6" data-dur="6000">
-    <div class="k rv d1">Hyper-anneaux posés</div>
-    <div class="num rv d1" data-count="9999">0</div>
-    <p class="s rv d3">Le tank est passé à côté de 9 998.</p>
-    <p class="t rv d4">Le dernier, c'était par accident.</p>
-  </section>
-
-  <!-- 8 -->
-  <section class="slide" data-bg="#06d6a0,#118ab2,#073b4c" data-dur="6500">
-    <div class="k rv d1">Temps passé en file d'attente</div>
-    <h1 class="rv d2">3 jours, 4 h et 12 min</h1>
-    <p class="s rv d3">Soit assez pour apprendre le japonais.</p>
-    <p class="t rv d4">Ou au moins à dire « kitsune » correctement.</p>
-  </section>
-
-  <!-- 9 -->
-  <section class="slide" data-bg="#22223b,#4a4e69,#ff4d6d" data-dur="9000">
-    <div class="k rv d1">Tes phrases les plus probables sur Discord</div>
-    <ol class="top">
-      <li class="rv d1"><b>1</b>« Une dernière et je dors. » <span style="margin-left:auto;opacity:.7">×365</span></li>
-      <li class="rv d2"><b>2</b>« Je heal là, je HEAL ! »</li>
-      <li class="rv d3"><b>3</b>« Il est où le tank ? »</li>
-      <li class="rv d4"><b>4</b>« Qui a pris Widow ?? »</li>
-      <li class="rv d5"><b>5</b>« GG. » (même quand c'était pas GG)</li>
-    </ol>
-  </section>
-
-  <!-- 10 -->
-  <section class="slide" data-bg="#ff006e,#8338ec,#3a86ff" data-dur="6000">
-    <div class="k rv d1">Ton style de jeu en une phrase</div>
-    <h1 class="rv d2">Support.</h1>
-    <p class="s rv d3">Mais celle qui finit la partie avec le plus d'éliminations.</p>
-    <p class="t rv d4">Les DPS de ton équipe aimeraient en parler.</p>
-  </section>
-
-  <!-- 11 -->
-  <section class="slide" data-bg="#ffd166,#f77f00,#d62828" data-dur="7000" data-confetti="1">
-    <div class="trophy rv d1">🏆</div>
-    <div class="k rv d2" style="margin-top:18px">Prix spécial du jury 2026</div>
-    <h1 class="rv d2">Meilleure support de l'année</h1>
-    <p class="s rv d3">Toutes catégories confondues.</p>
-    <p class="t rv d4">Le jury était composé d'une seule personne. Il était très sûr de lui.</p>
-  </section>
-
-  <!-- 12 -->
-  <section class="slide" data-bg="#2b0f1f,#6a0f2c,#ff4d6d" data-dur="12000">
-    <div class="k rv d1">Un dernier mot</div>
-    <div class="letter rv d2" id="letter"></div>
-    <p class="t rv d3" style="margin-top:22px">— Ton Secret Santa 🎁</p>
-  </section>
-
-  <!-- 13 -->
-  <section class="slide" data-bg="#0b0710,#2a0f1d,#7b2ff7" data-dur="0">
-    <div class="card rv d1">
-      <div class="k" style="margin-bottom:6px">Nozomi · Wrapped 2026</div>
-      <div class="row"><span>Héroïne n°1</span><b>Kiriko 🦊</b></div>
-      <div class="row"><span>Héroïne n°2</span><b>Juno 🪐</b></div>
-      <div class="row"><span>Ofuda lancés</span><b>1 284 903</b></div>
-      <div class="row"><span>Suzu parfaits</span><b>4 812</b></div>
-      <div class="row"><span>Hyper-anneaux</span><b>9 999</b></div>
-      <div class="row"><span>Phrase culte</span><b>« Une dernière et je dors »</b></div>
-      <div class="row"><span>Titre</span><b>Meilleure support 🏆</b></div>
+  <section class="scene inter" data-wait="bell">
+    <div class="sm ln w1">Ce soir, c'est l'inverse</div>
+    <div class="l ln w1">Touche la clochette.</div>
+    <div id="bell" class="ln w2">
+      <svg viewBox="0 0 100 100"><defs><radialGradient id="g" cx="40%" cy="35%"><stop offset="0" stop-color="#fff1c9"/><stop offset=".55" stop-color="#f2b84b"/><stop offset="1" stop-color="#b8741f"/></radialGradient></defs>
+        <path d="M50 8 C47 8 46 11 46 13 C33 16 26 28 26 44 L26 62 C26 68 20 72 16 76 L84 76 C80 72 74 68 74 62 L74 44 C74 28 67 16 54 13 C54 11 53 8 50 8 Z" fill="url(#g)"/>
+        <rect x="14" y="74" width="72" height="7" rx="3.5" fill="#c8323f"/>
+        <circle cx="50" cy="88" r="7" fill="#f2b84b"/>
+        <path d="M40 30 Q44 22 52 20" stroke="#fff6dc" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+      </svg>
     </div>
-    <p class="t rv d2" style="text-align:center">📸 Fais une capture et partage-la sur Discord</p>
-    <div style="text-align:center"><button class="pill again rv d3" id="again">↺ Revoir</button></div>
+    <div class="soft" id="bellText" style="opacity:0;transition:opacity 1.2s">Te voilà protégée pour toute l'année 2027.<br>Contre les tilts, les files d'attente et les lundis.</div>
   </section>
 
-  <div id="tapL" class="tap"></div><div id="tapR" class="tap"></div>
-  <div class="hint" id="hint">Touche à droite pour avancer · à gauche pour revenir · maintiens pour mettre en pause</div>
-</div></div>
+  <section class="scene inter" data-wait="lantern">
+    <div class="sm ln w1">Un vœu</div>
+    <div class="l ln w1">Pense à quelque chose que tu veux pour l'année qui vient.</div>
+    <div id="lantern" class="ln w2"><div class="body"></div><div class="base"></div></div>
+    <div class="soft ln w3" id="lanternHint">Puis touche la lanterne pour la laisser s'envoler.</div>
+  </section>
+
+  <section class="scene">
+    <div class="letter ln w1" id="letter"></div>
+    <div class="sign ln w2">— Ton Secret Santa</div>
+  </section>
+
+  <section class="scene">
+    <div class="sm ln w1">Joyeux Noël</div>
+    <div class="l ln w1" style="font-size:clamp(46px,13vw,84px)">Nozomi <em>✦</em></div>
+    <div class="soft ln w2">Prends soin de toi, pour une fois.</div>
+    <button class="btn" id="again">Revoir depuis le début</button>
+  </section>
+</div>
+
+<div id="next">Touche l'écran pour continuer</div>
+<div id="dots"></div>
 
 <script>
-/* ====== À PERSONNALISER ====== */
-const MESSAGE = "Joyeux Noël Nozomi ! Je ne suis pas très fort pour les discours, alors j'ai préféré inventer tes stats. Merci pour cette année sur Discord.";
-/* ============================== */
+/* ====== À PERSONNALISER : ton message ====== */
+const MESSAGE = "Joyeux Noël Nozomi.\n\nJe ne suis pas très fort pour les discours, alors j'ai préféré te dire les choses comme ça. Je ne te connais pas encore beaucoup, mais je voulais que ton Secret Santa te ressemble un peu : quelque chose de doux, pour quelqu'un qui prend soin des autres.\n\nJ'espère qu'on apprendra à mieux se connaître en 2027.";
+/* ========================================= */
 
 const $=s=>document.querySelector(s);
-const slides=[...document.querySelectorAll(".slide")];
-$("#letter").textContent=MESSAGE;
-const bars=$("#bars");bars.innerHTML=slides.map(()=>"<i><b></b></i>").join("");
-const fills=[...bars.querySelectorAll("b")];
+const scenes=[...document.querySelectorAll(".scene")];
+$("#letter").innerHTML=MESSAGE.split("\n").map(l=>l?l.replace(/&/g,"&amp;").replace(/</g,"&lt;"):"<br>").join("<br>");
+$("#dots").innerHTML=scenes.map(()=>"<i></i>").join("");
+const dots=[...document.querySelectorAll("#dots i")];
+let cur=-1,locked=false,waitFor=null,readyAt=0;
 
-// fonds dégradés animés
-slides.forEach(s=>{
-  const [a,b,c]=s.dataset.bg.split(",");
-  const bg=document.createElement("div");bg.className="bg";
-  bg.style.background=`linear-gradient(160deg,${a},${b} 60%,${c})`;
-  [[c,"8%","12%",220],[a,"60%","62%",260],[b,"-5%","70%",200]].forEach(([col,x,y,sz],i)=>{
-    const o=document.createElement("div");o.className="blob";
-    Object.assign(o.style,{background:col,left:x,top:y,width:sz+"px",height:sz+"px",animationDelay:(-i*3)+"s"});bg.appendChild(o)});
-  s.prepend(bg);
-});
-
-let idx=-1,start=0,elapsed=0,paused=false,raf=0;
-function fmt(n){return Math.round(n).toLocaleString("fr-FR")}
-function countUp(el){
-  const target=+el.dataset.count,delay=+(el.dataset.delay||250),dur=1600;
-  el.textContent="0";
-  setTimeout(()=>{const t0=performance.now();
-    (function step(t){if(!el.closest(".on"))return;const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);el.textContent=fmt(target*e);if(p<1)requestAnimationFrame(step)})(t0)},delay);
+function go(i){
+  if(i<0||i>=scenes.length)return;
+  scenes.forEach((s,k)=>s.classList.toggle("on",k===i));
+  dots.forEach((d,k)=>d.classList.toggle("on",k===i));
+  cur=i;waitFor=scenes[i].dataset.wait||null;readyAt=performance.now()+1800;
+  $("#next").style.opacity=(waitFor||i===scenes.length-1)?0:1;
+  if(i===scenes.length-1)setTimeout(()=>$("#again").classList.add("show"),2600);else $("#again").classList.remove("show");
 }
-function show(i){
-  if(i<0)i=0;if(i>=slides.length)i=slides.length-1;
-  slides.forEach((s,k)=>s.classList.toggle("on",k===i));
-  fills.forEach((f,k)=>f.style.width=k<i?"100%":"0%");
-  idx=i;elapsed=0;start=performance.now();
-  slides[i].querySelectorAll("[data-count]").forEach(countUp);
-  if(slides[i].dataset.confetti)confetti();
-  if(i>0)$("#hint").style.opacity=0;
-}
-function tick(t){
-  const s=slides[idx],dur=+s.dataset.dur;
-  if(!paused&&dur>0){elapsed+=t-start;const p=Math.min(1,elapsed/dur);fills[idx].style.width=(p*100)+"%";if(p>=1){show(idx+1)}}
-  else if(dur===0)fills[idx].style.width="100%";
-  start=t;raf=requestAnimationFrame(tick);
-}
-let downT=0,held=false;
-function down(){downT=performance.now();held=false;setTimeout(()=>{if(downT&&performance.now()-downT>=220){paused=true;held=true}},230)}
-function up(dir){const wasHeld=held;downT=0;paused=false;if(!wasHeld)show(idx+dir)}
-["L","R"].forEach(side=>{const el=$("#tap"+side),dir=side==="L"?-1:1;
-  el.addEventListener("pointerdown",down);el.addEventListener("pointerup",()=>up(dir));el.addEventListener("pointerleave",()=>{if(downT){downT=0;paused=false}})});
-addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();show(idx+1)}else if(e.key==="ArrowLeft")show(idx-1)});
-$("#again").addEventListener("click",e=>{e.stopPropagation();show(0)});
+$("#tap").addEventListener("click",()=>{if(waitFor||performance.now()<readyAt)return;go(cur+1)});
+addEventListener("keydown",e=>{if((e.key===" "||e.key==="ArrowRight")&&!waitFor&&performance.now()>=readyAt){e.preventDefault();go(cur+1)}else if(e.key==="ArrowLeft")go(cur-1)});
+$("#again").addEventListener("click",e=>{e.stopPropagation();resetInter();go(0)});
 
-/* confettis */
-const cv=$("#confetti"),cx=cv.getContext("2d");let parts=[];
-function size(){const r=$("#story").getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
-addEventListener("resize",size);size();
-function confetti(){const W=cv.width,cols=["#ffd166","#ff4d6d","#fff","#7b2ff7","#06d6a0"];
-  for(let i=0;i<160;i++)parts.push({x:W/2,y:cv.height*.35,vx:(Math.random()-.5)*14*devicePixelRatio,vy:(-Math.random()*14-4)*devicePixelRatio,r:(4+Math.random()*5)*devicePixelRatio,c:cols[i%5],a:Math.random()*6,va:(Math.random()-.5)*.4,life:0})}
-(function anim(){cx.clearRect(0,0,cv.width,cv.height);
-  parts.forEach(p=>{p.life++;p.vy+=.35*devicePixelRatio;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
-  parts=parts.filter(p=>p.y<cv.height+40&&p.life<400);requestAnimationFrame(anim)})();
+/* son très doux (uniquement au toucher de la clochette) */
+let ac=null;
+function chime(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+  [[1046,0.07],[1568,0.035],[2093,0.02],[2637,0.012]].forEach(([f,v],i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+2.8-i*.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+3)})}catch(e){}}
 
-show(0);raf=requestAnimationFrame(t=>{start=t;tick(t)});
+/* clochette */
+let bellDone=false;
+$("#bell").addEventListener("click",e=>{e.stopPropagation();const b=$("#bell");b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring");chime();
+  for(let k=0;k<3;k++)setTimeout(()=>{const w=document.createElement("div");w.className="wave";b.appendChild(w);setTimeout(()=>w.remove(),2300)},k*260);
+  sparkle(innerWidth/2,innerHeight*.48,70,"#ffd59a");
+  if(!bellDone){bellDone=true;$("#bellText").style.opacity=1;setTimeout(()=>{waitFor=null;readyAt=0;$("#next").style.opacity=1},2200)}});
+
+/* lanterne */
+let lanternDone=false;
+$("#lantern").addEventListener("click",e=>{e.stopPropagation();if(lanternDone)return;lanternDone=true;
+  $("#lantern").classList.add("fly");$("#lanternHint").textContent="Elle ira jusqu'en orbite. Quelqu'un là-haut s'occupera du reste.";
+  for(let i=0;i<26;i++)setTimeout(()=>{const m=document.createElement("div");m.className="mini";const x=Math.random()*innerWidth;
+    m.style.left=x+"px";m.style.top=(innerHeight+20)+"px";m.style.setProperty("--dx",((Math.random()-.5)*120)+"px");
+    const s=.6+Math.random()*1.1;m.style.transform=`scale(${s})`;m.style.animationDuration=(9+Math.random()*8)+"s";document.body.appendChild(m);setTimeout(()=>m.remove(),18000)},i*260);
+  setTimeout(()=>{waitFor=null;readyAt=0;$("#next").style.opacity=1},3200)});
+function resetInter(){bellDone=false;lanternDone=false;$("#bellText").style.opacity=0;const l=$("#lantern");l.classList.remove("fly");$("#lanternHint").textContent="Puis touche la lanterne pour la laisser s'envoler."}
+
+/* ciel : étoiles, pétales, étincelles */
+const cv=$("#fx"),cx=cv.getContext("2d");let W,H,DPR=Math.min(devicePixelRatio||1,2);
+function size(){W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR}addEventListener("resize",size);size();
+const stars=Array.from({length:160},()=>({x:Math.random(),y:Math.random()*.75,r:Math.random()*1.3+.2,p:Math.random()*6}));
+const petals=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),s:Math.random()*.5+.5,v:Math.random()*.35+.15,a:Math.random()*6,w:Math.random()*2+1}));
+let sparks=[];
+function sparkle(x,y,n,col){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=Math.random()*3+1;sparks.push({x:x*DPR,y:y*DPR,vx:Math.cos(a)*sp*DPR,vy:Math.sin(a)*sp*DPR-1,l:1,c:col})}}
+let last=performance.now();
+(function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;cx.clearRect(0,0,W,H);
+  stars.forEach(s=>{const o=.35+.65*Math.abs(Math.sin(t/1400+s.p));cx.globalAlpha=o;cx.fillStyle="#fff6e6";cx.beginPath();cx.arc(s.x*W,s.y*H,s.r*DPR,0,7);cx.fill()});
+  petals.forEach(p=>{p.y+=p.v*dt*.12;p.x+=Math.sin(t/1600+p.a)*dt*.012;if(p.y>1.05){p.y=-.05;p.x=Math.random()}
+    cx.save();cx.globalAlpha=.75;cx.translate(p.x*W,p.y*H);cx.rotate(t/1200*p.w+p.a);cx.fillStyle="#ffb7cf";cx.beginPath();cx.ellipse(0,0,5*p.s*DPR,3*p.s*DPR,0,0,7);cx.fill();cx.restore()});
+  sparks.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.vy+=.04*DPR;s.l-=dt*.8;cx.globalAlpha=Math.max(0,s.l);cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,2*DPR,0,7);cx.fill()});
+  sparks=sparks.filter(s=>s.l>0);cx.globalAlpha=1;requestAnimationFrame(frame)})(last);
+
+go(0);
 </script>
 </body>
 </html>
