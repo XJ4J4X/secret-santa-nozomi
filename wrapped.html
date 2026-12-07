@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nozomi · Wrapped 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0b0710;color:#fff;font-family:'Inter',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #story{position:relative;width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));max-height:100vh;overflow:hidden;border-radius:0;background:#000}
+  @media (min-width:700px){#story{border-radius:22px;height:min(92vh,calc(100vw*16/9));width:min(100vw,calc(92vh*9/16));box-shadow:0 30px 80px rgba(0,0,0,.6)}}
+
+  /* barres de progression */
+  #bars{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:4px;z-index:20}
+  #bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}
+  #bars i b{position:absolute;inset:0;width:0;background:#fff;border-radius:3px}
+  #brand{position:absolute;left:16px;top:calc(26px + env(safe-area-inset-top));z-index:20;font-weight:900;font-size:13px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;opacity:.95}
+  #brand span{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#ff4d6d,#ffb347);display:grid;place-items:center;font-size:14px}
+  #mute{position:absolute;right:14px;top:calc(24px + env(safe-area-inset-top));z-index:20;font-size:12px;opacity:.75}
+
+  .slide{position:absolute;inset:0;padding:96px 28px 70px;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+  .slide.on{opacity:1}
+  .bg{position:absolute;inset:-20%;z-index:-1;animation:drift 14s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:rotate(0) scale(1)}to{transform:rotate(8deg) scale(1.08)}}
+  .blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.85;animation:float 9s ease-in-out infinite alternate}
+  @keyframes float{from{transform:translate(0,0)}to{transform:translate(30px,-40px)}}
+
+  .k{font-size:13px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
+  h1,.big{font-family:'Archivo Black',sans-serif;line-height:.95;letter-spacing:-.02em}
+  h1{font-size:clamp(38px,11vw,62px)}
+  .big{font-size:clamp(54px,17vw,104px)}
+  .num{font-family:'Archivo Black',sans-serif;font-size:clamp(50px,16vw,96px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  p.s{font-size:clamp(17px,4.6vw,22px);font-weight:700;line-height:1.3;margin-top:18px}
+  p.t{font-size:clamp(14px,3.8vw,17px);font-weight:500;line-height:1.4;margin-top:12px;opacity:.85}
+  .pill{display:inline-block;background:#fff;color:#111;font-weight:900;border-radius:99px;padding:8px 16px;font-size:14px;margin-top:22px}
+
+  /* révélations */
+  .rv{opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.25,1.2)}
+  .slide.on .rv{opacity:1;transform:none}
+  .slide.on .d1{transition-delay:.15s}.slide.on .d2{transition-delay:.9s}.slide.on .d3{transition-delay:1.8s}.slide.on .d4{transition-delay:2.6s}.slide.on .d5{transition-delay:3.4s}
+
+  /* top 5 */
+  .top{list-style:none;margin-top:18px;display:grid;gap:10px}
+  .top li{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.22);border-radius:14px;padding:12px 14px;font-weight:700;font-size:clamp(15px,4vw,19px)}
+  .top li b{font-family:'Archivo Black';font-size:26px;width:28px;text-align:center}
+
+  /* trophée */
+  .trophy{font-size:clamp(90px,30vw,150px);line-height:1;filter:drop-shadow(0 10px 30px rgba(0,0,0,.35));animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+
+  /* carte finale */
+  .card{background:linear-gradient(160deg,#1a1022,#2a0f1d);border-radius:22px;padding:22px;border:2px solid rgba(255,255,255,.12)}
+  .card .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.1);font-size:clamp(13px,3.6vw,16px)}
+  .card .row:first-of-type{border-top:0}
+  .card .row b{font-weight:900;text-align:right}
+
+  .letter{font-size:clamp(20px,5.6vw,28px);font-weight:700;line-height:1.35;margin-top:10px}
+  .hint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;opacity:.6;z-index:20;pointer-events:none}
+  .tap{position:absolute;top:0;bottom:0;z-index:10}
+  #tapL{left:0;width:30%}#tapR{right:0;width:70%}
+  canvas#confetti{position:absolute;inset:0;z-index:15;pointer-events:none}
+  .again{pointer-events:auto;position:relative;z-index:30;cursor:pointer;border:0}
+</style>
+</head>
+<body>
+<div id="stage"><div id="story">
+  <div id="bars"></div>
+  <div id="brand"><span>🎁</span>Wrapped 2026 · Secret Santa</div>
+  <canvas id="confetti"></canvas>
+
+  <!-- 0 -->
+  <section class="slide" data-bg="#ff4d6d,#ffb347,#7b2ff7" data-dur="5200">
+    <div class="k rv d1">Nozomi</div>
+    <h1 class="rv d1">Ton année 2026 est arrivée.</h1>
+    <p class="s rv d2">On a analysé chaque partie, chaque heal, chaque soupir sur Discord.</p>
+    <span class="pill rv d3">Touche pour commencer →</span>
+  </section>
+
+  <!-- 1 -->
+  <section class="slide" data-bg="#1d1d3f,#3b2a6b,#ff4d6d" data-dur="6500">
+    <div class="k rv d1">Avant de commencer</div>
+    <h1 class="rv d1">Petit problème.</h1>
+    <p class="s rv d2">Ton Secret Santa ne sait presque rien de ta vie.</p>
+    <p class="s rv d3">Il sait que tu joues Kiriko. C'est tout.</p>
+    <p class="t rv d4">Toutes les stats qui suivent sont donc 100 % inventées.<br>Mais 100 % sincères.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-bg="#c1121f,#ff4d6d,#ffd166" data-dur="5500">
+    <div class="k rv d1">Ton héroïne n°1 de l'année</div>
+    <div class="big rv d2">KIRIKO</div>
+    <p class="s rv d3">Personne n'est surpris.</p>
+    <p class="t rv d4">Pas même le renard.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" data-bg="#7a0d1b,#d62839,#ff9f1c" data-dur="6000">
+    <div class="k rv d1">Ofuda lancés cette année</div>
+    <div class="num rv d1" data-count="1284903">0</div>
+    <p class="s rv d3">Dont 12 sur un allié qui était déjà full vie.</p>
+    <p class="t rv d4">Il a apprécié l'attention.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-bg="#ffbe0b,#fb5607,#ff006e" data-dur="6500">
+    <div class="k rv d1">Suzu lancés au millième de seconde près</div>
+    <div class="num rv d1" data-count="4812">0</div>
+    <div class="k rv d3" style="margin-top:26px">Suzu lancés une seconde trop tard</div>
+    <div class="num rv d3" data-count="3" data-delay="1800">0</div>
+    <p class="t rv d4">On n'en parlera plus jamais.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" data-bg="#3a0ca3,#7209b7,#f72585" data-dur="6000">
+    <div class="k rv d1">Ruées du kitsune lancées</div>
+    <div class="num rv d1" data-count="742">0</div>
+    <p class="s rv d3">Dont 31 où l'équipe est partie dans l'autre sens.</p>
+    <p class="t rv d4">Le renard, lui, était motivé.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-bg="#ff70a6,#9b5de5,#2b2d42" data-dur="5500">
+    <div class="k rv d1">Ta deuxième héroïne</div>
+    <div class="big rv d2">JUNO</div>
+    <p class="s rv d3">Parce que de temps en temps, il faut prendre de la hauteur.</p>
+    <p class="t rv d4">Genre, l'orbite.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" data-bg="#4361ee,#b5179e,#ff70a6" data-dur="6000">
+    <div class="k rv d1">Hyper-anneaux posés</div>
+    <div class="num rv d1" data-count="9999">0</div>
+    <p class="s rv d3">Le tank est passé à côté de 9 998.</p>
+    <p class="t rv d4">Le dernier, c'était par accident.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-bg="#06d6a0,#118ab2,#073b4c" data-dur="6500">
+    <div class="k rv d1">Temps passé en file d'attente</div>
+    <h1 class="rv d2">3 jours, 4 h et 12 min</h1>
+    <p class="s rv d3">Soit assez pour apprendre le japonais.</p>
+    <p class="t rv d4">Ou au moins à dire « kitsune » correctement.</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-bg="#22223b,#4a4e69,#ff4d6d" data-dur="9000">
+    <div class="k rv d1">Tes phrases les plus probables sur Discord</div>
+    <ol class="top">
+      <li class="rv d1"><b>1</b>« Une dernière et je dors. » <span style="margin-left:auto;opacity:.7">×365</span></li>
+      <li class="rv d2"><b>2</b>« Je heal là, je HEAL ! »</li>
+      <li class="rv d3"><b>3</b>« Il est où le tank ? »</li>
+      <li class="rv d4"><b>4</b>« Qui a pris Widow ?? »</li>
+      <li class="rv d5"><b>5</b>« GG. » (même quand c'était pas GG)</li>
+    </ol>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" data-bg="#ff006e,#8338ec,#3a86ff" data-dur="6000">
+    <div class="k rv d1">Ton style de jeu en une phrase</div>
+    <h1 class="rv d2">Support.</h1>
+    <p class="s rv d3">Mais celle qui finit la partie avec le plus d'éliminations.</p>
+    <p class="t rv d4">Les DPS de ton équipe aimeraient en parler.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide" data-bg="#ffd166,#f77f00,#d62828" data-dur="7000" data-confetti="1">
+    <div class="trophy rv d1">🏆</div>
+    <div class="k rv d2" style="margin-top:18px">Prix spécial du jury 2026</div>
+    <h1 class="rv d2">Meilleure support de l'année</h1>
+    <p class="s rv d3">Toutes catégories confondues.</p>
+    <p class="t rv d4">Le jury était composé d'une seule personne. Il était très sûr de lui.</p>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" data-bg="#2b0f1f,#6a0f2c,#ff4d6d" data-dur="12000">
+    <div class="k rv d1">Un dernier mot</div>
+    <div class="letter rv d2" id="letter"></div>
+    <p class="t rv d3" style="margin-top:22px">— Ton Secret Santa 🎁</p>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide" data-bg="#0b0710,#2a0f1d,#7b2ff7" data-dur="0">
+    <div class="card rv d1">
+      <div class="k" style="margin-bottom:6px">Nozomi · Wrapped 2026</div>
+      <div class="row"><span>Héroïne n°1</span><b>Kiriko 🦊</b></div>
+      <div class="row"><span>Héroïne n°2</span><b>Juno 🪐</b></div>
+      <div class="row"><span>Ofuda lancés</span><b>1 284 903</b></div>
+      <div class="row"><span>Suzu parfaits</span><b>4 812</b></div>
+      <div class="row"><span>Hyper-anneaux</span><b>9 999</b></div>
+      <div class="row"><span>Phrase culte</span><b>« Une dernière et je dors »</b></div>
+      <div class="row"><span>Titre</span><b>Meilleure support 🏆</b></div>
+    </div>
+    <p class="t rv d2" style="text-align:center">📸 Fais une capture et partage-la sur Discord</p>
+    <div style="text-align:center"><button class="pill again rv d3" id="again">↺ Revoir</button></div>
+  </section>
+
+  <div id="tapL" class="tap"></div><div id="tapR" class="tap"></div>
+  <div class="hint" id="hint">Touche à droite pour avancer · à gauche pour revenir · maintiens pour mettre en pause</div>
+</div></div>
+
+<script>
+/* ====== À PERSONNALISER ====== */
+const MESSAGE = "Joyeux Noël Nozomi ! Je ne suis pas très fort pour les discours, alors j'ai préféré inventer tes stats. Merci pour cette année sur Discord.";
+/* ============================== */
+
+const $=s=>document.querySelector(s);
+const slides=[...document.querySelectorAll(".slide")];
+$("#letter").textContent=MESSAGE;
+const bars=$("#bars");bars.innerHTML=slides.map(()=>"<i><b></b></i>").join("");
+const fills=[...bars.querySelectorAll("b")];
+
+// fonds dégradés animés
+slides.forEach(s=>{
+  const [a,b,c]=s.dataset.bg.split(",");
+  const bg=document.createElement("div");bg.className="bg";
+  bg.style.background=`linear-gradient(160deg,${a},${b} 60%,${c})`;
+  [[c,"8%","12%",220],[a,"60%","62%",260],[b,"-5%","70%",200]].forEach(([col,x,y,sz],i)=>{
+    const o=document.createElement("div");o.className="blob";
+    Object.assign(o.style,{background:col,left:x,top:y,width:sz+"px",height:sz+"px",animationDelay:(-i*3)+"s"});bg.appendChild(o)});
+  s.prepend(bg);
+});
+
+let idx=-1,start=0,elapsed=0,paused=false,raf=0;
+function fmt(n){return Math.round(n).toLocaleString("fr-FR")}
+function countUp(el){
+  const target=+el.dataset.count,delay=+(el.dataset.delay||250),dur=1600;
+  el.textContent="0";
+  setTimeout(()=>{const t0=performance.now();
+    (function step(t){if(!el.closest(".on"))return;const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,4);el.textContent=fmt(target*e);if(p<1)requestAnimationFrame(step)})(t0)},delay);
+}
+function show(i){
+  if(i<0)i=0;if(i>=slides.length)i=slides.length-1;
+  slides.forEach((s,k)=>s.classList.toggle("on",k===i));
+  fills.forEach((f,k)=>f.style.width=k<i?"100%":"0%");
+  idx=i;elapsed=0;start=performance.now();
+  slides[i].querySelectorAll("[data-count]").forEach(countUp);
+  if(slides[i].dataset.confetti)confetti();
+  if(i>0)$("#hint").style.opacity=0;
+}
+function tick(t){
+  const s=slides[idx],dur=+s.dataset.dur;
+  if(!paused&&dur>0){elapsed+=t-start;const p=Math.min(1,elapsed/dur);fills[idx].style.width=(p*100)+"%";if(p>=1){show(idx+1)}}
+  else if(dur===0)fills[idx].style.width="100%";
+  start=t;raf=requestAnimationFrame(tick);
+}
+let downT=0,held=false;
+function down(){downT=performance.now();held=false;setTimeout(()=>{if(downT&&performance.now()-downT>=220){paused=true;held=true}},230)}
+function up(dir){const wasHeld=held;downT=0;paused=false;if(!wasHeld)show(idx+dir)}
+["L","R"].forEach(side=>{const el=$("#tap"+side),dir=side==="L"?-1:1;
+  el.addEventListener("pointerdown",down);el.addEventListener("pointerup",()=>up(dir));el.addEventListener("pointerleave",()=>{if(downT){downT=0;paused=false}})});
+addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();show(idx+1)}else if(e.key==="ArrowLeft")show(idx-1)});
+$("#again").addEventListener("click",e=>{e.stopPropagation();show(0)});
+
+/* confettis */
+const cv=$("#confetti"),cx=cv.getContext("2d");let parts=[];
+function size(){const r=$("#story").getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
+addEventListener("resize",size);size();
+function confetti(){const W=cv.width,cols=["#ffd166","#ff4d6d","#fff","#7b2ff7","#06d6a0"];
+  for(let i=0;i<160;i++)parts.push({x:W/2,y:cv.height*.35,vx:(Math.random()-.5)*14*devicePixelRatio,vy:(-Math.random()*14-4)*devicePixelRatio,r:(4+Math.random()*5)*devicePixelRatio,c:cols[i%5],a:Math.random()*6,va:(Math.random()-.5)*.4,life:0})}
+(function anim(){cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.life++;p.vy+=.35*devicePixelRatio;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
+  parts=parts.filter(p=>p.y<cv.height+40&&p.life<400);requestAnimationFrame(anim)})();
+
+show(0);raf=requestAnimationFrame(t=>{start=t;tick(t)});
+</script>
+</body>
+</html>
