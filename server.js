@@ -64,7 +64,7 @@ function parse(c) {
     let len = b1 & 0x7f, off = 2;
     if (len === 126) { if (buf.length < 4) break; len = buf.readUInt16BE(2); off = 4; }
     else if (len === 127) { if (buf.length < 10) break; len = Number(buf.readBigUInt64BE(2)); off = 10; }
-    if (len > MAX_MSG * 4) { drop(c); return; }
+    if (len > 300000) { drop(c); return; }
     const maskOff = off; if (masked) off += 4;
     if (buf.length < off + len) break;
     let p = Buffer.from(buf.subarray(off, off + len));
@@ -110,10 +110,11 @@ function broadcast(c, obj) { for (const o of others(c)) send(o, obj); }
 function pub(c) { return { id: c.id, name: c.name, g: c.g, s: c.state }; }
 
 function onMessage(c, raw) {
-  if (raw.length > MAX_MSG) return;
+  const isSnap = raw.startsWith('{"t":"snap"');
+  if (raw.length > (isSnap ? 260000 : MAX_MSG)) return;
   const now = Date.now();
   if (now - c.win > 1000) { c.win = now; c.count = 0; }
-  if (++c.count > 40) return; // anti-spam
+  if (++c.count > 120) return; // anti-spam
   let m; try { m = JSON.parse(raw); } catch (e) { return; }
   if (!m || typeof m !== "object") return;
 
@@ -157,11 +158,37 @@ function onMessage(c, raw) {
     mt.round.scores[c.id] = (mt.round.scores[c.id] || 0) + pts;
     const out = { t: "hit", from: c.id, target, pts, scores: mt.round.scores };
     for (const o of roomAll(c.room)) send(o, out);
+  } else if (m.t === "sandjoin") {
+    c.sand = true; sandHost(c.room, c.id);
+  } else if (m.t === "cur" && c.sand) {
+    const x = +m.x, y = +m.y; if (!(x >= -0.1 && x <= 1.1 && y >= -0.1 && y <= 1.1)) return;
+    sandCast(c, { t: "cur", id: c.id, x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, k: m.k | 0 });
+  } else if (m.t === "paint" && c.sand) {
+    if (!Array.isArray(m.p) || m.p.length > 600 || m.p.length % 2) return;
+    const pts = m.p.map(v => Math.max(0, Math.min(1023, v | 0)));
+    sandCast(c, { t: "paint", id: c.id, p: pts, k: Math.max(0, Math.min(8, m.k | 0)), b: Math.max(1, Math.min(8, m.b | 0)) });
+  } else if (m.t === "clear" && c.sand) {
+    sandCast(c, { t: "clear", id: c.id });
+  } else if (m.t === "snap" && c.sand) {
+    const mt = roomMeta(c.room); if (mt.sandHost !== c.id || typeof m.d !== "string") return;
+    const out = { t: "snap", w: m.w | 0, h: m.h | 0, d: m.d };
+    if (m.to) { const r = rooms.get(c.room); const tc = r && r.get(String(m.to)); if (tc) send(tc, out); }
+    else sandCast(c, out);
   } else if (m.t === "emote") {
     if (ANIMS.has(m.e)) broadcast(c, { t: "emote", id: c.id, e: m.e });
   } else if (m.t === "ev") {
     if (m.kind === "finish") broadcast(c, { t: "ev", id: c.id, kind: "finish", sc: Math.max(0, Math.min(12, m.sc | 0)) });
   }
+}
+
+function sandClients(room) { return roomAll(room).filter(o => o.sand); }
+function sandCast(c, obj) { for (const o of sandClients(c.room)) if (o !== c) send(o, obj); }
+function sandHost(room, newcomer) {
+  const mt = roomMeta(room), list = sandClients(room);
+  const prev = mt.sandHost;
+  if (!list.find(o => o.id === mt.sandHost)) mt.sandHost = list.length ? list[0].id : null;
+  if (mt.sandHost !== prev || newcomer) for (const o of list) send(o, { t: "host", id: mt.sandHost });
+  if (newcomer && mt.sandHost && mt.sandHost !== newcomer) { const r = rooms.get(room); const hc = r && r.get(mt.sandHost); if (hc) send(hc, { t: "needSnap", to: newcomer }); }
 }
 
 function drop(c) {
@@ -172,6 +199,7 @@ function drop(c) {
     const r = rooms.get(c.room);
     r.delete(c.id);
     for (const o of r.values()) send(o, { t: "bye", id: c.id });
+    if (c.sand) sandHost(c.room, null);
     if (r.size === 0) { rooms.delete(c.room); const mt = meta.get(c.room); if (mt) { clearTimeout(mt.timer); meta.delete(c.room); } }
     else if (!arenaPlayers(c.room).length) { const mt = meta.get(c.room); if (mt && !mt.round) { clearTimeout(mt.timer); mt.timer = null; } }
   }
