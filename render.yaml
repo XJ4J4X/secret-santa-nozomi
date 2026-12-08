@@ -17,3 +17,13 @@ services:
     buildCommand: "echo pas de build"
     startCommand: node server.js
     healthCheckPath: /health
+
+  # Serveur du bac à étoiles en Europe (latence minimale depuis la France)
+  - type: web
+    name: secret-santa-nozomi-bac
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: "echo pas de build"
+    startCommand: node server.js
+    healthCheckPath: /health

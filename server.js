@@ -7,6 +7,7 @@ const http = require("http");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const { Sand } = require("./sand_server.js");
 
 const PORT = process.env.PORT || 10000;
 const MAX_ROOM = 30;
@@ -35,6 +36,10 @@ function frame(op, payload) {
   else { head = Buffer.alloc(10); head[1] = 127; head.writeBigUInt64BE(BigInt(len), 2); }
   head[0] = 0x80 | op;
   return Buffer.concat([head, payload]);
+}
+function sendBin(c, buf) {
+  if (c.closed) return;
+  try { c.sock.write(frame(2, buf)); } catch (e) { drop(c); }
 }
 function send(c, obj) {
   if (c.closed) return;
@@ -159,15 +164,17 @@ function onMessage(c, raw) {
     const out = { t: "hit", from: c.id, target, pts, scores: mt.round.scores };
     for (const o of roomAll(c.room)) send(o, out);
   } else if (m.t === "sandjoin") {
-    c.sand = true; sandHost(c.room, c.id);
+    c.sand = true; const sb = sandOf(c.room); sendBin(c, sb.sim.keyframe()); sandFlushAll(c.room);
   } else if (m.t === "cur" && c.sand) {
     const x = +m.x, y = +m.y; if (!(x >= -0.1 && x <= 1.1 && y >= -0.1 && y <= 1.1)) return;
     sandCast(c, { t: "cur", id: c.id, x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, k: m.k | 0 });
   } else if (m.t === "paint" && c.sand) {
     if (!Array.isArray(m.p) || m.p.length > 600 || m.p.length % 2) return;
     const pts = m.p.map(v => Math.max(0, Math.min(1023, v | 0)));
-    sandCast(c, { t: "paint", id: c.id, p: pts, k: Math.max(0, Math.min(8, m.k | 0)), b: Math.max(1, Math.min(8, m.b | 0)) });
+    sandOf(c.room).sim.paint(pts, Math.max(0, Math.min(8, m.k | 0)), Math.max(1, Math.min(8, m.b | 0)), m.s | 0);
   } else if (m.t === "clear" && c.sand) {
+    const sb = sandOf(c.room); sb.sim.clear(); const kf = sb.sim.keyframe();
+    for (const o of sandClients(c.room)) sendBin(o, kf);
     sandCast(c, { t: "clear", id: c.id });
   } else if (m.t === "snap" && c.sand) {
     const mt = roomMeta(c.room); if (mt.sandHost !== c.id || typeof m.d !== "string") return;
@@ -181,6 +188,23 @@ function onMessage(c, raw) {
   }
 }
 
+const sands = new Map(); // room -> { sim, timer }
+function sandOf(room) {
+  if (!sands.has(room)) {
+    const sb = { sim: new Sand(), timer: null, tick: 0 };
+    sb.timer = setInterval(() => {
+      const list = sandClients(room);
+      if (!list.length) { clearInterval(sb.timer); sands.delete(room); return; }
+      sb.sim.step(); sb.tick++;
+      let buf;
+      if (sb.tick % 150 === 0) buf = sb.sim.keyframe(); else buf = sb.sim.diff();
+      if (buf) for (const o of list) sendBin(o, buf);
+    }, 33);
+    sands.set(room, sb);
+  }
+  return sands.get(room);
+}
+function sandFlushAll() {}
 function sandClients(room) { return roomAll(room).filter(o => o.sand); }
 function sandCast(c, obj) { for (const o of sandClients(c.room)) if (o !== c) send(o, obj); }
 function sandHost(room, newcomer) {
