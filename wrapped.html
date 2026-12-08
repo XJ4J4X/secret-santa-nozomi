@@ -53,7 +53,7 @@
   .rc.draw svg{transform:scale(1.25)}
   .rc span{position:absolute;left:18px;top:16px;white-space:nowrap;color:#0b0710;font:700 11px 'Inter';padding:3px 7px;border-radius:7px}
   .rc.vip span{box-shadow:0 0 14px rgba(255,213,154,.9);background:linear-gradient(90deg,#ffd59a,#ff8fb7)!important}
-  #sbPeople{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top));font-size:12px;color:#fbefe0;background:rgba(10,8,22,.6);border:1px solid rgba(255,215,160,.2);border-radius:12px;padding:8px 10px;max-width:42vw;pointer-events:none}
+  #sbPeople{position:absolute;left:12px;z-index:3;top:calc(12px + env(safe-area-inset-top));font-size:12px;color:#fbefe0;background:rgba(10,8,22,.6);border:1px solid rgba(255,215,160,.2);border-radius:12px;padding:8px 10px;max-width:42vw;pointer-events:none}
   #sbPeople b{display:block;margin-bottom:3px}#sbPeople i{display:block;font-style:normal;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #sbNote{position:absolute;left:0;right:0;top:calc(70px + env(safe-area-inset-top));text-align:center;font-family:'Cormorant Garamond',serif;font-size:22px;color:#ffe7c4;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .4s;pointer-events:none}
   #sbName{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(2,3,10,.7);transition:opacity .5s}
@@ -391,7 +391,7 @@ const SB=(()=>{
     ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(_){return}handle(m)};
     ws.onclose=()=>{if(NET.ws!==ws)return;NET.ws=null;NET.id=null;NET.host=false;NET.peers.forEach(p=>p.el.remove());NET.peers.clear();setStatus("wait");retry()};
     ws.onerror=()=>{}}
-  function retry(){NET.retry++;if(NET.retry>10){setStatus("off");return}setTimeout(connect,Math.min(12000,1500*NET.retry))}
+  function retry(){NET.retry++;if(location.hostname!=="secret-santa-nozomi.onrender.com"&&!qs.get("serveur")&&NET.retry>2){setStatus("off");return}if(NET.retry>10){setStatus("off");return}setTimeout(connect,Math.min(12000,1500*NET.retry))}
   function peer(id,name){let p=NET.peers.get(id);if(!p){const el=document.createElement("div");el.className="rc";el.style.display="none";const col=colorOf(id);
       el.innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 2 L20 11 L12 13 L9 21 Z" fill="${col}" stroke="#0b0710" stroke-width="1.5"/></svg><span style="background:${col}"></span>`;
       document.getElementById("cursors").appendChild(el);p={id,name:"",el,x:-1,y:-1};NET.peers.set(id,p)}
@@ -402,7 +402,7 @@ const SB=(()=>{
   function updPeople(){const el=document.getElementById("sbPeople");if(!el)return;const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     if(NET.status==="on"){const names=[NET.name+" (toi)",...[...NET.peers.values()].filter(p=>p.name).map(p=>p.name)];
       el.innerHTML=`<b>🟢 ${names.length} dans le bac</b>`+names.map(n=>`<i>${esc(n)}</i>`).join("")}
-    else el.innerHTML=NET.status==="wait"?"<b>🟠 Connexion au bac partagé…</b>":"<b>⚪ Mode solo</b>"}
+    else el.innerHTML=NET.status==="wait"?"<b>🟠 Connexion au bac partagé…</b><i>(jusqu'à 1 min au premier lancement)</i>":"<b>⚪ Mode solo</b><i>Pour jouer à plusieurs, ouvre :</i><i>secret-santa-nozomi.onrender.com/wrapped.html#bac</i>"}
   let toastT=0;function note(t){const n=document.getElementById("sbNote");n.textContent=t;n.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>n.style.opacity=0,2400)}
   function encode(){const out=new Uint8Array(W*H*2);let o=0,prev=grid[0],n=0;for(let i=0;i<W*H;i++){const t=grid[i];if(t===prev&&n<255)n++;else{out[o++]=prev;out[o++]=n;prev=t;n=1}}out[o++]=prev;out[o++]=n;
     let s="";for(let i=0;i<o;i+=8192)s+=String.fromCharCode.apply(null,out.subarray(i,Math.min(o,i+8192)));return btoa(s)}
